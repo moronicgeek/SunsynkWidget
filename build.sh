@@ -10,6 +10,8 @@ xcodebuild -project SunsynkWidget.xcodeproj -scheme Sunsynk -configuration Relea
   exit 1
 }
 app=.build/DerivedData/Build/Products/Release/Sunsynk.app
+icon=$(plutil -extract CFBundleIconFile raw "$app/Contents/Info.plist")
+test -s "$app/Contents/Resources/${icon%.icns}.icns"
 codesign --verify --strict --deep "$app"
 for arch in arm64 x86_64; do
   lipo "$app/Contents/MacOS/Sunsynk" -verify_arch "$arch"
