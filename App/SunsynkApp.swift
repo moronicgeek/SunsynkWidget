@@ -44,8 +44,11 @@ struct StatusView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Label("Sunsynk", systemImage: "sun.max.fill").font(.title2.bold())
-                    .symbolRenderingMode(.multicolor)
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .frame(width: 32, height: 32)
+                    .accessibilityHidden(true)
+                Text("Sunsynk").font(.title2.bold())
                 Spacer()
                 if model.busy { ProgressView().controlSize(.small) }
                 if let error = model.snapshot.error {

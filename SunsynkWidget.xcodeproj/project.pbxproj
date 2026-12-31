@@ -21,6 +21,7 @@
 		93A0527874F264E69E4A7194 /* Monitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A97FFCA9416249CE911AFF41 /* Monitor.swift */; };
 		E553F64B81208D106B3EC154 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BE9E31CB602ED6817401B3C /* Snapshot.swift */; };
 		FA4A7169A59D954EA9ED700D /* StatsIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A7FFC6DC7EA96B4A1BE36E9 /* StatsIntent.swift */; };
+		FBDFAE2FFA8583AA0E46B240 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AB7BEE8C91F3FC41A6327677 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +58,7 @@
 		9C371BDFAAA7560EFEA5E829 /* Bridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bridge.swift; sourceTree = "<group>"; };
 		9CDDF21BE0698183932A94DA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A97FFCA9416249CE911AFF41 /* Monitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Monitor.swift; sourceTree = "<group>"; };
+		AB7BEE8C91F3FC41A6327677 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B49E31FBA431AB7DF4B4637D /* SunsynkWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SunsynkWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BD51F5B5BE10B0E333DD6E4D /* SunsynkWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SunsynkWidget.entitlements; sourceTree = "<group>"; };
 		C8B0C91C5B76661BB23558B6 /* Reader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reader.swift; sourceTree = "<group>"; };
@@ -109,6 +111,7 @@
 		731CF5C60B375CE3E6E217AE /* App */ = {
 			isa = PBXGroup;
 			children = (
+				AB7BEE8C91F3FC41A6327677 /* Assets.xcassets */,
 				D84A260443B76C3535BF299A /* CacheServer.swift */,
 				9CDDF21BE0698183932A94DA /* Info.plist */,
 				A97FFCA9416249CE911AFF41 /* Monitor.swift */,
@@ -135,6 +138,7 @@
 			buildConfigurationList = 7D58FF7AD2B196D55308E9A6 /* Build configuration list for PBXNativeTarget "Sunsynk" */;
 			buildPhases = (
 				730280DDF101AC50699D1A1F /* Sources */,
+				3121146B0019529E6825A9EB /* Resources */,
 				7C6CED8DEC5DADBE2BA479D2 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -202,6 +206,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3121146B0019529E6825A9EB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FBDFAE2FFA8583AA0E46B240 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		730280DDF101AC50699D1A1F /* Sources */ = {
