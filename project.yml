@@ -1,0 +1,49 @@
+name: SunsynkWidget
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+targets:
+  Sunsynk:
+    type: application
+    platform: macOS
+    sources: [App, Shared, Core]
+    dependencies:
+      - target: SunsynkWidgetExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moronicgeek.sunsynk
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Sunsynk
+        LSApplicationCategoryType: public.app-category.utilities
+        NSLocalNetworkUsageDescription: "Find and read your Sunsynk inverter on the local network."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  SunsynkWidgetExtension:
+    type: app-extension
+    platform: macOS
+    sources: [Widget, Shared, Core/Snapshot.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moronicgeek.sunsynk.widget
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Sunsynk
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    entitlements:
+      path: Widget/SunsynkWidget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true

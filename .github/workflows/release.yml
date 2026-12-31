@@ -1,0 +1,63 @@
+name: macOS build and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build universal app
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the read-only logger protocol offline
+        run: ./test.sh
+      - name: Build and verify both architectures and the embedded extension
+        run: ./build.sh
+
+  publish:
+    name: Verify signed draft and publish
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'moronicgeek/SunsynkWidget'
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch only the matching draft for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          zip="Sunsynk-$GITHUB_REF_NAME-universal.zip"
+          gh release view "$GITHUB_REF_NAME" --json isDraft,targetCommitish,assets > "$RUNNER_TEMP/draft.json"
+          jq -e --arg sha "$GITHUB_SHA" --arg zip "$zip" '
+            .isDraft and .targetCommitish == $sha and
+            ([.assets[].name] | sort) == [$zip, ($zip + ".sha256")]
+          ' "$RUNNER_TEMP/draft.json"
+          gh release download "$GITHUB_REF_NAME" --dir .build/release
+      - name: Check SHA-256, both bundles, Developer ID, ticket and Gatekeeper
+        run: Scripts/verify.sh "$GITHUB_REF_NAME"
+      - name: Publish the verified draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "$GITHUB_REF_NAME" --json isDraft,targetCommitish,assets > "$RUNNER_TEMP/current.json"
+          diff <(jq -S 'del(.assets[].downloadCount)' "$RUNNER_TEMP/draft.json") <(jq -S 'del(.assets[].downloadCount)' "$RUNNER_TEMP/current.json")
+          gh release edit "$GITHUB_REF_NAME" --draft=false
