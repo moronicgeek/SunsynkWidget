@@ -14,25 +14,33 @@ if ! security find-identity -v -p codesigning | grep -F "$identity" | grep 'Deve
   echo "The pinned Developer ID Application identity is missing from Keychain." >&2
   exit 1
 fi
-./test.sh
-./build.sh
+if [[ -z "${SUNSYNK_SIGN_KEYCHAIN:-}" ]]; then
+  ./test.sh
+  ./build.sh
+fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 app="$tmp/Sunsynk.app"
 widget="$app/Contents/PlugIns/SunsynkWidgetExtension.appex"
 ditto .build/DerivedData/Build/Products/Release/Sunsynk.app "$app"
-build=$(git rev-list --count HEAD 2>/dev/null || echo 1)
+build="${GITHUB_RUN_NUMBER:-$(git rev-list --count HEAD)}"
+[[ "$build" =~ ^[0-9]+$ ]]
 for bundle in "$widget" "$app"; do
   plutil -replace CFBundleShortVersionString -string "${tag#v}" "$bundle/Contents/Info.plist"
   plutil -replace CFBundleVersion -string "$build" "$bundle/Contents/Info.plist"
 done
 sign=(--force --sign "$identity" --timestamp --options runtime)
+notary=(--keychain-profile "$profile")
+if [[ -n "${SUNSYNK_SIGN_KEYCHAIN:-}" ]]; then
+  sign+=(--keychain "$SUNSYNK_SIGN_KEYCHAIN")
+  notary+=(--keychain "$SUNSYNK_SIGN_KEYCHAIN")
+fi
 codesign "${sign[@]}" --entitlements Widget/SunsynkWidget.entitlements "$widget"
 codesign "${sign[@]}" "$app"
 codesign --verify --deep --strict "$app"
 if [[ -z "$variant" ]]; then
   ditto -c -k --keepParent "$app" "$tmp/submit.zip"
-  xcrun notarytool submit "$tmp/submit.zip" --keychain-profile "$profile" \
+  xcrun notarytool submit "$tmp/submit.zip" "${notary[@]}" \
     --wait --timeout 30m --output-format json > "$tmp/result.json"
   cat "$tmp/result.json"
   test "$(plutil -extract status raw "$tmp/result.json")" = Accepted

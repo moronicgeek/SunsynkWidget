@@ -27,18 +27,22 @@ Run `./test.sh` for offline protocol and failure checks. With the app quit, `./t
 
 ## Releases
 
-[GitHub Actions](https://github.com/moronicgeek/SunsynkWidget/actions/workflows/release.yml) runs the offline tests and verifies that the app and embedded widget both build for Apple silicon and Intel. Pull requests, pushes to main and manual builds have read-only repository access. Only a version tag can publish a release.
+[Run the GitHub Actions workflow](https://github.com/moronicgeek/SunsynkWidget/actions/workflows/release.yml) from a browser. Select **Run workflow**, choose **main**, enter a version such as `v1.0.0` and run it. Leave the version blank to test without publishing. The release runs on GitHub-hosted Macs, so your computer can be offline.
 
-### Signing Mac
+You can also run `Scripts/release.sh v1.0.0` from an authenticated GitHub CLI or push a `vX.Y.Z` tag pointing to the current main commit. For the browser and CLI paths, GitHub creates the tag when the release is published. Use a new version for every published release.
 
-The Developer ID private key stays in the macOS Keychain. The workflow checks the public certificate fingerprint in [Scripts/identity.sh](Scripts/identity.sh) for both bundles. Review that pin before switching to a renewed certificate.
+Pull requests and ordinary pushes to main run offline tests and build the universal app and widget without signing credentials. For releases, a fresh macOS runner imports the pinned Developer ID identity into a temporary Keychain, signs both bundles, submits the app to Apple, staples the ticket and checks the extracted ZIP. A separate job verifies the signatures, certificate fingerprint, versions, architectures, SHA-256 checksum, notarization ticket and Gatekeeper result. It compares the uploaded draft files with the verified files before making the release public.
 
-For an offline-protocol test followed by a Developer ID signing check, run `Scripts/package.sh v1.0.0 signed-test`. Apple’s timestamp service requires internet access. The resulting ZIP is marked unnotarized and cannot pass the publication checks.
+### Maintainer setup
 
-### Publish a version
+The `release` GitHub environment permits deployments from the `main` branch and `v*` tags. Limit write access to trusted maintainers. Review workflow and signing script changes before merging. Only the signing step receives the five encrypted environment secrets.
 
-1. On the signing Mac, configure a Keychain profile once with `xcrun notarytool store-credentials sunsynk-release` and follow the secure prompts. To reuse an existing profile, set `SUNSYNK_NOTARY_PROFILE` to its name.
-2. Use a clean checkout of the latest pushed main commit. Authenticate the GitHub CLI with a maintainer account that can create releases and push tags.
-3. Run `Scripts/release.sh v1.0.0`, substituting a new semantic version for each release.
+| Secret | Value |
+| --- | --- |
+| `CSC_LINK` | Base64-encoded, password-protected Developer ID Application PKCS#12 with the signing key |
+| `CSC_KEY_PASSWORD` | Password for the PKCS#12 |
+| `APPLE_API_KEY_ID` | App Store Connect team key ID |
+| `APPLE_API_ISSUER` | Team issuer ID |
+| `APPLE_API_KEY_P8` | Contents of the team API key file |
 
-The script builds a universal app, signs the extension and host with the hardened runtime, submits to Apple, staples the accepted ticket and tests the extracted ZIP. It uploads a draft with the ZIP and SHA-256 checksum before pushing the matching tag. Actions rebuilds the source and checks the draft commit, asset list, checksum, bundle identifiers, versions, architectures, signing certificate, stapled ticket and Gatekeeper result before publishing. If verification fails, the draft stays unpublished.
+Keep key files out of the checkout. Update [the certificate fingerprint](Scripts/identity.sh) when rotating the signing identity. For a local signing test only, `Scripts/package.sh v1.0.0 signed-test` uses the matching Keychain identity and produces a clearly marked, unnotarized ZIP.
